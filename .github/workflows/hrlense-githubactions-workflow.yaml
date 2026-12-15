@@ -116,9 +116,7 @@ jobs:
     name: Smoke Test
     needs: [create-pr, rebuild-docker-if-needed]
     if: always() && !cancelled() && needs.create-pr.result != 'failure' && needs.rebuild-docker-if-needed.result != 'failure'
-    runs-on: ubuntu-latest
-    container:
-      image: adarsh7777/hrlense_playwright:latest
+    runs-on: self-hosted
     permissions:
       contents: read
       pull-requests: write

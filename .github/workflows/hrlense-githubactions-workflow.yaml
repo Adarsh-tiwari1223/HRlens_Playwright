@@ -30,6 +30,11 @@ jobs:
       pr_number: ${{ steps.pr_step.outputs.pr_number }}
 
     steps:
+      - name: Ensure Git Bash is first in PATH (Windows runner)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - uses: actions/checkout@v4
 
       - name: Compare & Create PR Automatically
@@ -63,6 +68,11 @@ jobs:
     outputs:
       rebuild_required: ${{ steps.check_deps.outputs.REBUILD_REQUIRED }}
     steps:
+      - name: Ensure Git Bash is first in PATH (Windows runner)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -113,16 +123,25 @@ jobs:
   # JOB 3: CONTAINERIZED TEST RUNNER
   # =========================================================================
   test:
+    name: Smoke Test
     needs: [create-pr, rebuild-docker-if-needed]
     if: always() && !cancelled() && needs.create-pr.result != 'failure' && needs.rebuild-docker-if-needed.result != 'failure'
-    runs-on: ubuntu-latest
-    container:
-      image: adarsh7777/hrlense_playwright:latest
+    runs-on: self-hosted
+    defaults:
+      run:
+        shell: bash
     permissions:
       contents: read
       pull-requests: write
+    env:
+      PYTHONIOENCODING: utf-8
 
     steps:
+      - name: Ensure Git Bash is first in PATH (Windows runner)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

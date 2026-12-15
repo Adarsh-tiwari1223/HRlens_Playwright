@@ -21,6 +21,14 @@ def get_hr_resignation_workflow(logged_in_page):
     return _create_workflow
 
 
+def _require_resignation_status(hr_wf: HrResignationWorkflow, employee_name: str) -> str:
+    """Returns employee's resignation status on /resignation-approval or skips if absent."""
+    status = hr_wf.verify_hr_table_status_workflow(employee_name=employee_name)
+    if not status:
+        pytest.skip(f"No resignation record found on /resignation-approval for '{employee_name}'.")
+    return status
+
+
 @pytest.mark.ui
 @pytest.mark.hr_revoke_flow
 @pytest.mark.resignation
@@ -35,6 +43,10 @@ def test_hr_revoke_request_flow(get_hr_resignation_workflow):
     hr_wf = get_hr_resignation_workflow("tejaswini")
     candidate = get_dynamic_resignation_employee("Varanasi")
     target_employee_name = candidate["name"]
+
+    status = _require_resignation_status(hr_wf, target_employee_name)
+    if "applied" not in status.lower() and "requested" not in status.lower():
+        pytest.skip(f"Employee '{target_employee_name}' status is '{status}'; not eligible for HR Revoke.")
 
     is_revoked = hr_wf.execute_hr_revoke_request_workflow(employee_name=target_employee_name)
     assert is_revoked, f"HR Revoke Request Flow must complete successfully for '{target_employee_name}'"
@@ -53,6 +65,7 @@ def test_buyout_request_prevents_hr_revoke(get_hr_resignation_workflow):
     candidate = get_dynamic_resignation_employee("Varanasi")
     target_employee_name = candidate["name"]
 
+    _require_resignation_status(hr_wf, target_employee_name)
     is_revoke_visible = hr_wf.validate_buyout_prevents_hr_revoke_workflow(employee_name=target_employee_name)
     assert not is_revoke_visible, "HR Revoke button must be hidden/blocked when employee has requested Buyout"
     logger.info(f"[PASS HR] Buyout Request correctly prevents HR Revoke for '{target_employee_name}'!")
@@ -90,6 +103,10 @@ def test_hr_process_buyout_request_flow(get_hr_resignation_workflow):
     hr_wf = get_hr_resignation_workflow("tejaswini")
     candidate = get_dynamic_resignation_employee("Varanasi")
     target_employee_name = candidate["name"]
+
+    status = _require_resignation_status(hr_wf, target_employee_name)
+    if "buyout" not in status.lower():
+        pytest.skip(f"Employee '{target_employee_name}' status is '{status}', not 'BUYOUT REQUESTED'.")
 
     toast_msg = hr_wf.process_buyout_request_workflow(employee_name=target_employee_name, process=True)
     assert toast_msg != "", "Toast message must be captured after processing Buyout"

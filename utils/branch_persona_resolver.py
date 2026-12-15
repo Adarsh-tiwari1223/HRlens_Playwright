@@ -90,6 +90,7 @@ def get_branch_persona_bundle(branch: str = "Varanasi") -> dict:
 
 
 # Branch-specific Employee candidate pools for dynamic selection (no hardcoding)
+# Only ACTIVE employees with valid credentials — released/inactive employees must be removed
 BRANCH_EMPLOYEE_POOLS = {
     "Varanasi": [
         {"user_key": "adarsh_tiwari", "name": "Adarsh Tiwari"},
@@ -98,7 +99,6 @@ BRANCH_EMPLOYEE_POOLS = {
         {"user_key": "abhishek_singh", "name": "Abhishek Singh"},
         {"user_key": "namrata_pandey", "name": "Namrata Pandey"},
         {"user_key": "uday_pratap", "name": "Uday Pratap"},
-        {"user_key": "kailash_singh", "name": "Kailash Singh"},
     ],
     "Agra": [
         {"user_key": "sanjeev_rohatgi", "name": "Sanjeev Rohatgi"},

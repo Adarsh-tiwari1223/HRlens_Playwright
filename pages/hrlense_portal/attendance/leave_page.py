@@ -8,8 +8,8 @@ logger = logging.getLogger("LEAVE_PAGE")
 
 class LeavePage(BasePage):
 
-    FROM_DATE_TRIGGER = "//p[normalize-space()='Start Date*']/ancestor::div[1]//input[contains(@id,'popover-trigger')]"
-    TO_DATE_TRIGGER = "//p[normalize-space()='End Date*']/ancestor::div[1]//input[contains(@id,'popover-trigger')]"
+    FROM_DATE_TRIGGER = "(//input[@placeholder='DD/MM/YY' and contains(@id,'popover-trigger')])[1]"
+    TO_DATE_TRIGGER = "(//input[@placeholder='DD/MM/YY' and contains(@id,'popover-trigger')])[2]"
     APPROVER_NAME = "//p[normalize-space()='Approval Manager']/ancestor::div[1]//input"
     LEAVE_TYPE = "//p[contains(normalize-space(),'Reason for Leave')]/ancestor::div[1]//select"
     APPROVE_BTN = "button:has-text('Approve')"
@@ -32,21 +32,8 @@ class LeavePage(BasePage):
             self.page.locator(self.MY_LEAVES_LINK).click()
 
     def click_leave_apply(self):
-        try:
-            link = self.page.locator("a[href*='/leave-apply'], a:has-text('Leave Apply')").first
-            if link.is_visible(timeout=2000):
-                link.click()
-            else:
-                self.page.get_by_text("• Leave Apply", exact=True).click(timeout=3000)
-        except Exception:
-            try:
-                self.page.get_by_text("Leave Apply", exact=False).first.click(timeout=3000)
-            except Exception:
-                try:
-                    self.page.locator("a:has-text('Leave Apply')").first.click(timeout=3000)
-                except Exception:
-                    pass
-
+        from core.config import settings
+        self.page.goto(f"{settings.BASE_URL}/leave-apply", wait_until="domcontentloaded", timeout=30000)
         try:
             self.page.locator(self.FROM_DATE_TRIGGER).wait_for(state="visible", timeout=10000)
         except Exception:

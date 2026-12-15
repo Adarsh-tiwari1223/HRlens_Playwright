@@ -133,6 +133,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+    env:
+      PYTHONIOENCODING: utf-8
 
     steps:
       - name: Ensure Git Bash is first in PATH (Windows runner)

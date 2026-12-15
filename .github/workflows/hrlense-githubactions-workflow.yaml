@@ -113,6 +113,7 @@ jobs:
   # JOB 3: CONTAINERIZED TEST RUNNER
   # =========================================================================
   test:
+    name: Smoke Test
     needs: [create-pr, rebuild-docker-if-needed]
     if: always() && !cancelled() && needs.create-pr.result != 'failure' && needs.rebuild-docker-if-needed.result != 'failure'
     runs-on: ubuntu-latest

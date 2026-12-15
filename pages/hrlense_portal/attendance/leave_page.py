@@ -8,8 +8,8 @@ logger = logging.getLogger("LEAVE_PAGE")
 
 class LeavePage(BasePage):
 
-    FROM_DATE_TRIGGER = "//p[normalize-space()='Start Date*']/ancestor::div[1]//input[contains(@id,'popover-trigger')]"
-    TO_DATE_TRIGGER = "//p[normalize-space()='End Date*']/ancestor::div[1]//input[contains(@id,'popover-trigger')]"
+    FROM_DATE_TRIGGER = "(//input[@placeholder='DD/MM/YY' and contains(@id,'popover-trigger')])[1]"
+    TO_DATE_TRIGGER = "(//input[@placeholder='DD/MM/YY' and contains(@id,'popover-trigger')])[2]"
     APPROVER_NAME = "//p[normalize-space()='Approval Manager']/ancestor::div[1]//input"
     LEAVE_TYPE = "//p[contains(normalize-space(),'Reason for Leave')]/ancestor::div[1]//select"
     APPROVE_BTN = "button:has-text('Approve')"

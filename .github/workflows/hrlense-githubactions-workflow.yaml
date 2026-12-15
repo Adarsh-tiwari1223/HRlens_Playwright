@@ -117,6 +117,9 @@ jobs:
     needs: [create-pr, rebuild-docker-if-needed]
     if: always() && !cancelled() && needs.create-pr.result != 'failure' && needs.rebuild-docker-if-needed.result != 'failure'
     runs-on: self-hosted
+    defaults:
+      run:
+        shell: bash
     permissions:
       contents: read
       pull-requests: write

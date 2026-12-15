@@ -205,7 +205,7 @@ class LeaveWorkflow:
         approver_name = apply_res.get("approver_name") or "Vivek Singh"
         
         from core.config import settings
-        approver_key = settings.APPROVERS.get(approver_name, "vivek_singh")
+        approver_key = settings.APPROVERS.get(approver_name, "vivek")
         
         logger.info(f"[WORKFLOW] Logging in as Approver Manager '{approver_name}' ({approver_key}) to approve leave for '{emp_name}'...")
         approver_page, _ = logged_in_page_func(approver_key)

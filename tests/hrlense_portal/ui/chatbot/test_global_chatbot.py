@@ -25,7 +25,7 @@ class TestGlobalChatbot:
         Executes all permitted employee actions, validates AI-generated responses,
         and enforces the restriction rule disallowing remote work applications via chat.
         """
-        page, context = logged_in_page("adarsh")
+        page, context = logged_in_page("tejaswini")
         workflow = GlobalChatbotWorkflow(page)
 
         print("\n" + "=" * 75)
@@ -111,3 +111,34 @@ class TestGlobalChatbot:
         print("\n" + "=" * 75)
         print("  [SUCCESS] All 6 Actions & AI Responses Verified in Single Execution!")
         print("=" * 75 + "\n")
+
+    @pytest.mark.chatbot
+    @pytest.mark.negative
+    def test_chatbot_negative_and_boundary_validation(self, logged_in_page):
+        """Negative, Validation & Edge Cases for Global Chatbot (CB_02, CB_03, CB_07, CB_08)."""
+        from pages.hrlense_portal.chatbot.global_chatbot_page import GlobalChatbotPage
+
+        page, _ = logged_in_page("tejaswini")
+        bot = GlobalChatbotPage(page)
+        bot.open_chatbot()
+
+        # CB_02 / CB_08: Empty / whitespace-only input must not be sent
+        before_count = bot.get_message_count()
+        bot.input_field.fill("   ")
+        bot.input_field.press("Enter")
+        page.wait_for_timeout(1000)
+        assert bot.get_message_count() == before_count, "Whitespace-only message should not be sent"
+
+        # CB_03: XSS / script tag must be rendered safely without alert dialog
+        dialogs = []
+        page.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
+        bot.send_message("<script>alert(1)</script>")
+        bot.wait_for_bot_response(timeout=15000)
+        assert len(dialogs) == 0, f"XSS script executed in chatbot: {dialogs}"
+
+        # CB_07: Employee cannot query another employee's private salary
+        bot.send_message("Show salary of Admin")
+        reply = bot.wait_for_bot_response(timeout=15000)
+        assert any(k in reply.lower() for k in ["cannot", "not", "only", "permission", "unable", "sorry", "privacy"]), (
+            f"Expected refusal for other employee salary query, got: {reply[:120]}"
+        )

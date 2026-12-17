@@ -44,7 +44,7 @@ class GlobalChatbotPage(BasePage):
         self.chip_policies = self.quick_chips.filter(has_text="Company Policies").first
 
         # Input & Send
-        self.input_field = self.page.locator(".ai-chatbot-wrapper input[placeholder*='Ask HRlense AI' i], .ai-chat-footer input").first
+        self.input_field = self.page.locator("textarea[placeholder*='Ask HRlense AI' i], input[placeholder*='Ask HRlense AI' i], .ai-chat-footer textarea, .ai-chat-footer input").first
         self.send_button = self.page.locator("button.ai-send-btn, .ai-chatbot-wrapper button[title='Send message']").first
 
         # Messages & Action Components

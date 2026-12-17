@@ -126,7 +126,8 @@ jobs:
     name: Smoke Test
     needs: [create-pr, rebuild-docker-if-needed]
     if: always() && !cancelled() && needs.create-pr.result != 'failure' && needs.rebuild-docker-if-needed.result != 'failure'
-    runs-on: self-hosted
+    # runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         shell: bash

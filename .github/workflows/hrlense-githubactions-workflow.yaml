@@ -126,22 +126,14 @@ jobs:
     name: Smoke Test
     needs: [create-pr, rebuild-docker-if-needed]
     if: always() && !cancelled() && needs.create-pr.result != 'failure' && needs.rebuild-docker-if-needed.result != 'failure'
-    # runs-on: self-hosted
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
+    container:
+      image: adarsh7777/hrlense_playwright:latest
     permissions:
       contents: read
       pull-requests: write
-    env:
-      PYTHONIOENCODING: utf-8
 
     steps:
-      - name: Ensure Git Bash is first in PATH (Windows runner)
-        if: runner.os == 'Windows'
-        shell: powershell
-        run: echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - uses: actions/checkout@v4
         with:
